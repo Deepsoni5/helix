@@ -47,7 +47,7 @@ Helix is a browser-based IDE inspired by Cursor AI, featuring:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/code-with-antonio/Helix.git
+   git clone https://github.com/Deepsoni5/helix.git
    cd Helix
    ```
 
