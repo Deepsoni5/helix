@@ -1,14 +1,12 @@
-# Polaris - Build a Cursor AI Alternative
+# Helix - Build a Cursor AI Alternative
 
 This is the repository for a comprehensive [YouTube tutorial series](https://youtu.be/Xf9rHPNBMyQ) where we build a **fully-featured cloud IDE** from scratch.
 
-[![Watch the Tutorial](https://img.shields.io/badge/YouTube-Watch%20Tutorial-red?style=for-the-badge&logo=youtube)](https://youtu.be/Xf9rHPNBMyQ)
 
-> **Note:** This is **Part 1 of 2** of the tutorial series. The codebase is functional but incomplete - Part 2 will add the AI Agent, WebContainer preview, and GitHub integration.
 
 ## What We're Building
 
-Polaris is a browser-based IDE inspired by Cursor AI, featuring:
+Helix is a browser-based IDE inspired by Cursor AI, featuring:
 
 - Real-time collaborative code editing
 - AI-powered code suggestions and quick edit (Cmd+K)
@@ -29,35 +27,6 @@ Polaris is a browser-based IDE inspired by Cursor AI, featuring:
 | **Execution** | WebContainer API, xterm.js                                  |
 | **UI**        | shadcn/ui, Radix UI                                         |
 
-## Part 1 Contents (Chapters 1-12)
-
-### Phase 1: Foundation & Sponsor Technologies
-
-- **Chapter 1:** Project Setup, UI Library & Theme
-- **Chapter 2:** Clerk Authentication & Protected Routes
-- **Chapter 3:** Convex Database & Real-time Setup
-- **Chapter 4:** Inngest - Background Jobs & Non-Blocking UI
-- **Chapter 5:** Firecrawl - Teaching AI with Live Documentation
-- **Chapter 6:** Sentry - Error Tracking & LLM Monitoring
-- **Chapter 7:** Projects Dashboard & Landing Page
-
-### Phase 2: File System & Editor
-
-- **Chapter 8:** Project IDE Layout & Resizable Panes
-- **Chapter 9:** File Explorer - Full Implementation
-- **Chapter 10:** Code Editor & State Management
-
-### Phase 3: AI Features (Partial)
-
-- **Chapter 11:** AI Suggestions & Quick Edit
-- **Chapter 12:** Conversation System
-
-## Part 2 Contents (Chapters 13-16) - Coming Soon
-
-- **Chapter 13:** AI Agent & Tools (AgentKit, file management tools)
-- **Chapter 14:** WebContainer, Terminal & Preview
-- **Chapter 15:** GitHub Import & Export
-- **Chapter 16:** AI Project Creation & Final Polish
 
 ## Getting Started
 
@@ -78,8 +47,8 @@ Polaris is a browser-based IDE inspired by Cursor AI, featuring:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/code-with-antonio/polaris.git
-   cd polaris
+   git clone https://github.com/code-with-antonio/Helix.git
+   cd Helix
    ```
 
 2. Install dependencies:
@@ -104,7 +73,7 @@ Polaris is a browser-based IDE inspired by Cursor AI, featuring:
    # Convex
    NEXT_PUBLIC_CONVEX_URL=
    CONVEX_DEPLOYMENT=
-   POLARIS_CONVEX_INTERNAL_KEY=  # Generate a random string
+   Helix_CONVEX_INTERNAL_KEY=  # Generate a random string
 
    # AI Provider (choose one)
    ANTHROPIC_API_KEY=        # Preferred - Claude Sonnet 4

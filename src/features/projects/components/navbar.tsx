@@ -95,7 +95,7 @@ export const Navbar = ({
                         font.className,
                       )}
                     >
-                      Polaris
+                      Helix
                     </span>
                   </Link>
                 </Button>
