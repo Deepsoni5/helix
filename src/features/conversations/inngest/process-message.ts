@@ -29,9 +29,7 @@ interface MessageEvent {
 export const processMessage = inngest.createFunction(
   {
     id: "process-message",
-    trigger: {
-      event: "message/sent",
-    },
+    triggers: [{ event: "message/sent" }],
     cancelOn: [
       {
         event: "message/cancel",
@@ -71,25 +69,29 @@ export const processMessage = inngest.createFunction(
     await step.sleep("wait-for-db-sync", "1s");
 
     // Get conversation for title generation check
-    const conversation = await step.run("get-conversation", async () => {
+    const conversation = (await step.run("get-conversation", async () => {
       return await convex.query(api.system.getConversationById, {
         internalKey,
         conversationId,
       });
-    });
+    })) as Awaited<
+      ReturnType<typeof convex.query<typeof api.system.getConversationById>>
+    >;
 
     if (!conversation) {
       throw new NonRetriableError("Conversation not found");
     }
 
     // Fetch recent messages for conversation context
-    const recentMessages = await step.run("get-recent-messages", async () => {
+    const recentMessages = (await step.run("get-recent-messages", async () => {
       return await convex.query(api.system.getRecentMessages, {
         internalKey,
         conversationId,
         limit: 10,
       });
-    });
+    })) as Awaited<
+      ReturnType<typeof convex.query<typeof api.system.getRecentMessages>>
+    >;
 
     // Build system prompt with conversation history (exclude the current processing message)
     let systemPrompt = CODING_AGENT_SYSTEM_PROMPT;

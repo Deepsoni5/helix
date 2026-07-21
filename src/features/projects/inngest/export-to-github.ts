@@ -23,9 +23,7 @@ type FileWithUrl = Doc<"files"> & {
 export const exportToGithub = inngest.createFunction(
   {
     id: "export-to-github",
-    trigger: {
-      event: "github/export.repo",
-    },
+    triggers: [{ event: "github/export.repo" }],
     cancelOn: [
       {
         event: "github/export.cancel",
@@ -70,40 +68,42 @@ export const exportToGithub = inngest.createFunction(
     const octokit = new Octokit({ auth: githubToken });
 
     // Get authenticated user
-    const { data: user } = await step.run("get-github-user", async () => {
+    const { data: user } = (await step.run("get-github-user", async () => {
       return await octokit.rest.users.getAuthenticated();
-    });
+    })) as Awaited<ReturnType<typeof octokit.rest.users.getAuthenticated>>;
 
     // Create the new repository with auto_init to have an initial commit
-    const { data: repo } = await step.run("create-repo", async () => {
+    const { data: repo } = (await step.run("create-repo", async () => {
       return await octokit.rest.repos.createForAuthenticatedUser({
         name: repoName,
         description: description || `Exported from Polaris`,
         private: visibility === "private",
         auto_init: true,
       });
-    });
+    })) as Awaited<
+      ReturnType<typeof octokit.rest.repos.createForAuthenticatedUser>
+    >;
 
     // Wait for GitHub to initialize the repo (auto_init is async on GitHub's side)
     await step.sleep("wait-for-repo-init", "3s");
 
     // Get the initial commit SHA (we need this as parent for our commit)
-    const initialCommitSha = await step.run("get-initial-commit", async () => {
+    const initialCommitSha = (await step.run("get-initial-commit", async () => {
       const { data: ref } = await octokit.rest.git.getRef({
         owner: user.login,
         repo: repoName,
         ref: "heads/main",
       });
       return ref.object.sha;
-    });
+    })) as string;
 
     // Fetch all project files with storage URLs
-    const files = await step.run("fetch-project-files", async () => {
+    const files = (await step.run("fetch-project-files", async () => {
       return (await convex.query(api.system.getProjectFilesWithUrls, {
         internalKey,
         projectId,
       })) as FileWithUrl[];
-    });
+    })) as FileWithUrl[];
 
     // Build a map of file IDs to their full paths
     const buildFilePaths = (files: FileWithUrl[]) => {
@@ -144,7 +144,7 @@ export const exportToGithub = inngest.createFunction(
     }
 
     // Create blobs for each file
-    const treeItems = await step.run("create-blobs", async () => {
+    const treeItems = (await step.run("create-blobs", async () => {
       const items: {
         path: string;
         mode: "100644";
@@ -186,23 +186,23 @@ export const exportToGithub = inngest.createFunction(
       }
 
       return items;
-    });
+    })) as { path: string; mode: "100644"; type: "blob"; sha: string }[];
 
     if (treeItems.length === 0) {
       throw new NonRetriableError("Failed to create any file blobs");
     }
 
     // Create the tree
-    const { data: tree } = await step.run("create-tree", async () => {
+    const { data: tree } = (await step.run("create-tree", async () => {
       return await octokit.rest.git.createTree({
         owner: user.login,
         repo: repoName,
         tree: treeItems,
       });
-    });
+    })) as Awaited<ReturnType<typeof octokit.rest.git.createTree>>;
 
     // Create the commit with the initial commit as parent
-    const { data: commit } = await step.run("create-commit", async () => {
+    const { data: commit } = (await step.run("create-commit", async () => {
       return await octokit.rest.git.createCommit({
         owner: user.login,
         repo: repoName,
@@ -210,7 +210,7 @@ export const exportToGithub = inngest.createFunction(
         tree: tree.sha,
         parents: [initialCommitSha],
       });
-    });
+    })) as Awaited<ReturnType<typeof octokit.rest.git.createCommit>>;
 
     // Update the main branch reference to point to our new commit
     await step.run("update-branch-ref", async () => {

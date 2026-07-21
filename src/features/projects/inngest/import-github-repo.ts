@@ -19,9 +19,7 @@ interface ImportGithubRepoEvent {
 export const importGithubRepo = inngest.createFunction(
   {
     id: "import-github-repo",
-    trigger: {
-      event: "github/import.repo",
-    },
+    triggers: [{ event: "github/import.repo" }],
     onFailure: async ({ event, step }) => {
       const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
       if (!internalKey) return;
@@ -58,7 +56,7 @@ export const importGithubRepo = inngest.createFunction(
       });
     });
 
-    const tree = await step.run("fetch-repo-tree", async () => {
+    const tree = (await step.run("fetch-repo-tree", async () => {
       try {
         const { data } = await octokit.rest.git.getTree({
           owner,
@@ -79,7 +77,7 @@ export const importGithubRepo = inngest.createFunction(
 
         return data;
       }
-    });
+    })) as Awaited<ReturnType<typeof octokit.rest.git.getTree>>["data"];
 
     // Sort folders by depth so parents are created before children
     // Input:  [{ path: "src/components" }, { path: "src" }, { path: "src/components/ui" }]
@@ -95,7 +93,7 @@ export const importGithubRepo = inngest.createFunction(
 
     // Return the folder map from the step so it can be used in subsequent steps
     // (Inngest serializes step results, so we use a plain object instead of Map)
-    const folderIdMap = await step.run("create-folders", async () => {
+    const folderIdMap = (await step.run("create-folders", async () => {
       const map: Record<string, Id<"files">> = {};
 
       for (const folder of folders) {
@@ -119,9 +117,7 @@ export const importGithubRepo = inngest.createFunction(
       }
 
       return map;
-    });
-
-    // Get all files (blobs) from the tree
+    })) as Record<string, Id<"files">>;
     const allFiles = tree.tree.filter(
       (item) => item.type === "blob" && item.path && item.sha,
     );
