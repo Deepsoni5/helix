@@ -19,6 +19,9 @@ interface ImportGithubRepoEvent {
 export const importGithubRepo = inngest.createFunction(
   {
     id: "import-github-repo",
+    trigger: {
+      event: "github/import.repo",
+    },
     onFailure: async ({ event, step }) => {
       const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
       if (!internalKey) return;
@@ -34,23 +37,24 @@ export const importGithubRepo = inngest.createFunction(
       });
     },
   },
-  { event: "github/import.repo" },
   async ({ event, step }) => {
     const { owner, repo, projectId, githubToken } =
       event.data as ImportGithubRepoEvent;
 
     const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
     if (!internalKey) {
-      throw new NonRetriableError("POLARIS_CONVEX_INTERNAL_KEY is not configured");
-    };
+      throw new NonRetriableError(
+        "POLARIS_CONVEX_INTERNAL_KEY is not configured",
+      );
+    }
 
     const octokit = new Octokit({ auth: githubToken });
 
     // Cleanup any existing files in the project
     await step.run("cleanup-project", async () => {
-      await convex.mutation(api.system.cleanup, { 
+      await convex.mutation(api.system.cleanup, {
         internalKey,
-        projectId
+        projectId,
       });
     });
 
@@ -119,7 +123,7 @@ export const importGithubRepo = inngest.createFunction(
 
     // Get all files (blobs) from the tree
     const allFiles = tree.tree.filter(
-      (item) => item.type === "blob" && item.path && item.sha
+      (item) => item.type === "blob" && item.path && item.sha,
     );
 
     await step.run("create-files", async () => {
@@ -146,7 +150,7 @@ export const importGithubRepo = inngest.createFunction(
           if (isBinary) {
             const uploadUrl = await convex.mutation(
               api.system.generateUploadUrl,
-              { internalKey }
+              { internalKey },
             );
 
             const { storageId } = await ky
@@ -189,5 +193,5 @@ export const importGithubRepo = inngest.createFunction(
     });
 
     return { success: true, projectId };
-  }
+  },
 );

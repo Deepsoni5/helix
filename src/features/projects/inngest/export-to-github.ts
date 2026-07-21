@@ -14,7 +14,7 @@ interface ExportToGithubEvent {
   visibility: "public" | "private";
   description?: string;
   githubToken: string;
-};
+}
 
 type FileWithUrl = Doc<"files"> & {
   storageUrl: string | null;
@@ -23,10 +23,13 @@ type FileWithUrl = Doc<"files"> & {
 export const exportToGithub = inngest.createFunction(
   {
     id: "export-to-github",
+    trigger: {
+      event: "github/export.repo",
+    },
     cancelOn: [
       {
         event: "github/export.cancel",
-        if: "event.data.projectId == async.data.projectId"
+        if: "event.data.projectId == async.data.projectId",
       },
     ],
     onFailure: async ({ event, step }) => {
@@ -42,24 +45,18 @@ export const exportToGithub = inngest.createFunction(
           status: "failed",
         });
       });
-    }
-  },
-  {
-    event: "github/export.repo"
+    },
   },
   async ({ event, step }) => {
-    const {
-      projectId,
-      repoName,
-      visibility,
-      description,
-      githubToken,
-    } = event.data as ExportToGithubEvent;
+    const { projectId, repoName, visibility, description, githubToken } =
+      event.data as ExportToGithubEvent;
 
     const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
     if (!internalKey) {
-      throw new NonRetriableError("POLARIS_CONVEX_INTERNAL_KEY is not configured");
-    };
+      throw new NonRetriableError(
+        "POLARIS_CONVEX_INTERNAL_KEY is not configured",
+      );
+    }
 
     // Set status to exporting
     await step.run("set-exporting-status", async () => {
@@ -139,7 +136,7 @@ export const exportToGithub = inngest.createFunction(
 
     // Filter to only actual files (not folders)
     const fileEntries = Object.entries(filePaths).filter(
-      ([, file]) => file.type === "file"
+      ([, file]) => file.type === "file",
     );
 
     if (fileEntries.length === 0) {
@@ -241,5 +238,5 @@ export const exportToGithub = inngest.createFunction(
       repoUrl: repo.html_url,
       filesExported: treeItems.length,
     };
-  }
+  },
 );
