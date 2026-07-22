@@ -79,7 +79,7 @@ export const importGithubRepo = inngest.createFunction(
       }
     })) as Awaited<ReturnType<typeof octokit.rest.git.getTree>>["data"];
 
-    // Sort folders by depth so parents are created before children
+    // Sort folders here by depth so parents are created before children
     // Input:  [{ path: "src/components" }, { path: "src" }, { path: "src/components/ui" }]
     // Output: [{ path: "src" }, { path: "src/components" }, { path: "src/components/ui" }]
     const folders = tree.tree
