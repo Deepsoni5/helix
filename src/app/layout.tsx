@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   keywords: [
     "Helix",
     "Try Helix",
-    "tryhelix.dev",
+    "tryhelix.in",
     "AI IDE",
     "Cloud IDE",
     "Cursor AI Alternative",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    url: "https://tryhelix.dev",
+    url: "https://tryhelix.in",
     siteName: "Helix",
     locale: "en_US",
     title: "Helix – AI Cloud IDE & Cursor AI Alternative",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
       "Code smarter with Helix. An AI-powered cloud IDE built for modern developers with intelligent code generation, real-time collaboration, GitHub integration, and browser-based development.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/logo.svg",
         width: 1200,
         height: 630,
         alt: "Helix AI Cloud IDE",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     title: "Helix – AI Cloud IDE & Cursor AI Alternative",
     description:
       "The modern AI-powered cloud IDE for developers. Build faster with AI, collaboration, WebContainers, and GitHub integration.",
-    images: ["/og-image.png"],
+    images: ["/logo.svg"],
     creator: "@tryhelix", // Change if your X username differs
   },
 
@@ -97,13 +97,13 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: "https://tryhelix.dev",
+    canonical: "https://tryhelix.in",
   },
 
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
   },
 };
 
@@ -113,15 +113,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-      <html lang="en" suppressHydrationWarning>
-        <body
-          className={`${inter.variable} ${plexMono.variable} antialiased`}
-        >
-          <Providers>
-            {children}
-            <Toaster />
-          </Providers>
-        </body>
-      </html>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.variable} ${plexMono.variable} antialiased`}>
+        <Providers>
+          {children}
+          <Toaster />
+        </Providers>
+      </body>
+    </html>
   );
 }
