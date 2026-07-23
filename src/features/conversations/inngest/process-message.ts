@@ -143,7 +143,7 @@ export const processMessage = inngest.createFunction(
       description: "An expert AI coding assistant",
       system: systemPrompt,
       model: anthropic({
-        model: "claude-sonnet-5",
+        model: "claude-sonnet-4-5",
         defaultParameters: { max_tokens: 16000 },
       }),
       tools: [
