@@ -1,4 +1,6 @@
 import { createAgent, anthropic, createNetwork } from "@inngest/agent-kit";
+import { generateText } from "ai";
+import { anthropic as anthropicSdk } from "@ai-sdk/anthropic";
 
 import { inngest } from "@/inngest/client";
 import { Id } from "../../../../convex/_generated/dataModel";
@@ -114,39 +116,24 @@ export const processMessage = inngest.createFunction(
       conversation.title === DEFAULT_CONVERSATION_TITLE;
 
     if (shouldGenerateTitle) {
-      const titleAgent = createAgent({
-        name: "title-generator",
-        system: TITLE_GENERATOR_SYSTEM_PROMPT,
-        model: anthropic({
-          model: "claude-3-haiku-20240307",
-          defaultParameters: { temperature: 0, max_tokens: 50 },
-        }),
-      });
+      const title = (await step.run("generate-title", async () => {
+        const { text } = await generateText({
+          model: anthropicSdk("claude-3-haiku-20240307"),
+          system: TITLE_GENERATOR_SYSTEM_PROMPT,
+          prompt: message,
+          temperature: 0,
+        });
+        return text.trim();
+      })) as string;
 
-      const { output } = await titleAgent.run(message);
-
-      const textMessage = output.find(
-        (m) => m.type === "text" && m.role === "assistant",
-      );
-
-      if (textMessage?.type === "text") {
-        const title =
-          typeof textMessage.content === "string"
-            ? textMessage.content.trim()
-            : textMessage.content
-                .map((c) => c.text)
-                .join("")
-                .trim();
-
-        if (title) {
-          await step.run("update-conversation-title", async () => {
-            await convex.mutation(api.system.updateConversationTitle, {
-              internalKey,
-              conversationId,
-              title,
-            });
+      if (title) {
+        await step.run("update-conversation-title", async () => {
+          await convex.mutation(api.system.updateConversationTitle, {
+            internalKey,
+            conversationId,
+            title,
           });
-        }
+        });
       }
     }
 
