@@ -123,7 +123,7 @@ export const processMessage = inngest.createFunction(
         }),
       });
 
-      const { output } = await titleAgent.run(message, { step });
+      const { output } = await titleAgent.run(message);
 
       const textMessage = output.find(
         (m) => m.type === "text" && m.role === "assistant",
