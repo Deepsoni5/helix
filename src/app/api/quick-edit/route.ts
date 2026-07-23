@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       .replace("{documentation}", documentationContext);
 
     const { output } = await generateText({
-      model: anthropic("claude-sonnet-5"),
+      model: anthropic("claude-sonnet-4-5"),
       output: Output.object({ schema: quickEditSchema }),
       prompt,
     });
