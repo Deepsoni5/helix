@@ -144,7 +144,7 @@ export const processMessage = inngest.createFunction(
       system: systemPrompt,
       model: anthropic({
         model: "claude-sonnet-5",
-        defaultParameters: { temperature: 0.3, max_tokens: 16000 },
+        defaultParameters: { max_tokens: 16000 },
       }),
       tools: [
         createListFilesTool({ internalKey, projectId }),
