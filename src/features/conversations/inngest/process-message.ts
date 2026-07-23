@@ -118,7 +118,7 @@ export const processMessage = inngest.createFunction(
     if (shouldGenerateTitle) {
       const title = (await step.run("generate-title", async () => {
         const { text } = await generateText({
-          model: anthropicSdk("claude-3-haiku-20240307"),
+          model: anthropicSdk("claude-haiku-4-5"),
           system: TITLE_GENERATOR_SYSTEM_PROMPT,
           prompt: message,
           temperature: 0,
