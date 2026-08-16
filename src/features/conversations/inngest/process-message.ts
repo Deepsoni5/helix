@@ -1,4 +1,5 @@
-import { createAgent, anthropic, createNetwork } from "@inngest/agent-kit";
+// import { createAgent, anthropic, createNetwork } from "@inngest/agent-kit"; // Anthropic (commented out — switch to OpenRouter/DeepSeek below)
+import { createAgent, createNetwork, openai as openaiAdapter } from "@inngest/agent-kit";
 import { generateText } from "ai";
 import { anthropic as anthropicSdk } from "@ai-sdk/anthropic";
 
@@ -142,10 +143,20 @@ export const processMessage = inngest.createFunction(
       name: "polaris",
       description: "An expert AI coding assistant",
       system: systemPrompt,
-      model: anthropic({
-        model: "claude-sonnet-4-5",
-        defaultParameters: { max_tokens: 16000 },
+      // --- OpenRouter / DeepSeek (active) ---
+      // Using openai adapter pointed at OpenRouter's OpenAI-compatible endpoint with DeepSeek model.
+      // To revert to Anthropic, comment this block and uncomment the anthropic() block below.
+      model: openaiAdapter({
+        model: "deepseek/deepseek-v4-flash-0731",
+        apiKey: process.env.OPEN_ROUTER_API,
+        baseUrl: "https://openrouter.ai/api/v1/",
+        defaultParameters: { max_completion_tokens: 16000 },
       }),
+      // --- Anthropic (commented out) ---
+      // model: anthropic({
+      //   model: "claude-sonnet-4-5",
+      //   defaultParameters: { max_tokens: 16000 },
+      // }),
       tools: [
         createListFilesTool({ internalKey, projectId }),
         createReadFilesTool({ internalKey }),
