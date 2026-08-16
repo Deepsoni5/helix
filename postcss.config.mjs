@@ -1,12 +1,5 @@
-<<<<<<< HEAD
 
 // css
-=======
-import { createRequire } from 'module';
-
-const require = createRequire(import.meta.url);
-
->>>>>>> 96b228af1ba6b11df2f3154e4458a1c3d3317594
 const config = {
   plugins: {
     "@tailwindcss/postcss": {},

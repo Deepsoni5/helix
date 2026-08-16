@@ -143,7 +143,6 @@ export const processMessage = inngest.createFunction(
       name: "polaris",
       description: "An expert AI coding assistant",
       system: systemPrompt,
-<<<<<<< HEAD
       // --- OpenRouter / DeepSeek (active) ---
       // Using openai adapter pointed at OpenRouter's OpenAI-compatible endpoint with DeepSeek model.
       // To revert to Anthropic, comment this block and uncomment the anthropic() block below.
@@ -152,11 +151,6 @@ export const processMessage = inngest.createFunction(
         apiKey: process.env.OPEN_ROUTER_API,
         baseUrl: "https://openrouter.ai/api/v1/",
         defaultParameters: { max_completion_tokens: 16000 },
-=======
-      model: anthropic({
-        model: "claude-sonnet-4-5",
-        defaultParameters: { max_tokens: 16000 },
->>>>>>> 96b228af1ba6b11df2f3154e4458a1c3d3317594
       }),
       // --- Anthropic (commented out) ---
       // model: anthropic({
